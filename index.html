@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Calculadora grátis: compare o custo real por pedido entre motoboy próprio, app de entrega terceirizado e entrega do iFood.">
+<meta name="theme-color" content="#1F3A6E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2250%22%20fill%3D%22%231F3A6E%22/%3E%3Cg%20transform%3D%22translate%2815%2015%29%20scale%28.7%29%22%3E%3Cpath%20d%3D%22M32%2080H60a14%2014%200%200%200%200-28H40a14%2014%200%200%201%200-28H70%22%20fill%3D%22none%22%20stroke%3D%22%23F5842B%22%20stroke-width%3D%2212%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M62%2013l12%2011-12%2011%22%20fill%3D%22none%22%20stroke%3D%22%23F5842B%22%20stroke-width%3D%2212%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2280%22%20r%3D%228%22%20fill%3D%22%23fff%22/%3E%3C/g%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Sócio Delivery">
+<meta property="og:title" content="Quanto a entrega custa de verdade em cada pedido">
+<meta property="og:description" content="Motoboy próprio, app terceirizado ou entrega do iFood: descubra qual sai mais barato para o seu delivery. Grátis.">
+<meta name="twitter:card" content="summary">
+<title>Calculadora Sócio Delivery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool for delivery owners
+   IDEA a ticket de fechamento do caixa: três modelos de entrega lado a lado, o mais barato carimbado
+   PICTURE barras grandes de custo líquido por pedido, ao vivo, com custo do mês e diferença no ano
+   COLOUR identidade Sócio Delivery: Marinho #1F3A6E líder, Laranja Sócio #F5842B para a marca e o botão, Alerta #E2574C para o mais caro, Creme Recibo no painel
+   TYPE Plus Jakarta Sans 800 + Inter
+   LAYOUT laptop: resultado grande à esquerda, controles à direita; celular: título, resultado, controles */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0B1426);--panel:light-dark(#F6F2EA,#13213F);--ink:light-dark(#0E1626,#F1F3F7);--mute:light-dark(#5A6272,#A3ADBF);--line:light-dark(#E2DCCF,#24355C);--lead:light-dark(#1F3A6E,#8FB0EA);--hot:light-dark(#C43B2F,#E2574C);--brand:light-dark(#D9661C,#F5842B);--bar:light-dark(#C9CED8,#3A4A70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font:800 clamp(30px,4.4vw,46px)/1.07 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:-.035em;margin:0 0 10px;max-width:24ch}
+h2{font:800 22px/1.15 "Plus Jakarta Sans",system-ui,sans-serif;margin:0 0 12px}
+p{margin:0 0 10px;max-width:66ch}
+.sub{color:var(--mute);font-size:17px}
+.main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;margin-top:22px;align-items:start}
+.res{border:2px solid var(--line);border-radius:20px;padding:20px 22px}
+.verdict{font:800 clamp(22px,2.6vw,30px)/1.15 "Plus Jakarta Sans",system-ui,sans-serif;margin:0 0 4px}
+.save{color:var(--mute);margin-bottom:18px}
+.save b{color:var(--lead)}
+.row{margin:16px 0}
+.row .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;align-items:baseline}
+.row .nm{font-weight:600}
+.row .v{font:800 26px/1 "Plus Jakarta Sans",system-ui,sans-serif;white-space:nowrap}
+.row .v small{font:400 14px Inter,sans-serif;color:var(--mute)}
+.track{height:30px;background:var(--panel);margin-top:6px;position:relative;border-radius:8px;overflow:hidden}
+.fill{height:100%;background:var(--bar);transition:width .35s}
+.row.win .fill{background:var(--lead)}.row.win .v{color:var(--lead)}
+.row.worst .fill{background:var(--hot)}
+.tag{display:inline-block;font-size:13px;font-weight:600;color:var(--bg);background:var(--lead);padding:1px 9px;border-radius:99px;margin-left:8px;vertical-align:2px}
+.detail{font-size:14px;color:var(--mute);margin-top:4px}
+.ctrl{background:var(--panel);padding:18px 20px;border-radius:20px}
+.f{margin:0 0 16px}
+.f label{display:flex;justify-content:space-between;gap:12px;font-weight:600;font-size:15px}
+.f label output{font:800 18px "Plus Jakarta Sans",system-ui,sans-serif;white-space:nowrap}
+.f .h{font-size:13px;color:var(--mute);margin-top:2px}
+input[type=range]{width:100%;height:44px;accent-color:var(--brand);margin:0}
+fieldset{border:0;border-top:1px solid var(--line);padding:12px 0 0;margin:6px 0 10px}
+legend{font:800 16px "Plus Jakarta Sans",system-ui,sans-serif;padding:0 8px 0 0}
+.cta{display:block;text-align:center;background:#F5842B;color:#0B1426;text-decoration:none;font:800 17px "Plus Jakarta Sans",system-ui,sans-serif;padding:15px 18px;margin-top:18px;border-radius:999px}
+.cta:hover{filter:brightness(1.08)}
+.cta:focus-visible{outline:3px solid var(--lead);outline-offset:2px}
+.notes{font-size:14px;color:var(--mute)}
+.notes li{margin-bottom:6px}
+.reset{background:none;border:1px solid var(--line);border-radius:99px;color:var(--ink);padding:8px 12px;font:600 14px Inter,sans-serif;cursor:pointer;min-height:40px}
+.brand{display:flex;align-items:center;gap:10px;margin:0 0 14px;color:var(--ink);font:800 22px/1 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:-.035em}
+.brand svg{width:40px;height:40px;flex:none}
+.brand small{display:block;font:700 10px/1 Inter,sans-serif;letter-spacing:.42em;color:var(--brand);margin-top:4px}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+
+
+<section class="band"><div class="wrap">
+<div class="brand"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#1F3A6E"/><g transform="translate(15 15) scale(.7)"><path d="M32 80H60a14 14 0 0 0 0-28H40a14 14 0 0 1 0-28H70" fill="none" stroke="#F5842B" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M62 13l12 11-12 11" fill="none" stroke="#F5842B" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="80" r="8" fill="#fff"/></g></svg><div>Sócio <span style="color:var(--brand)">Delivery</span></div></div>
+<h1>Quanto a entrega custa de verdade em cada pedido</h1>
+<p class="sub">Compare motoboy próprio, app de entrega terceirizado e entrega do iFood com os números do seu delivery. Mexa nos controles e veja qual sai mais barato.</p>
+
+<div class="main">
+<div class="res" aria-live="polite">
+<div class="verdict" id="verdict"></div>
+<div class="save" id="save"></div>
+<div id="rows"></div>
+<a class="cta" id="cta" hidden target="_blank" rel="noopener">Quero ver isso com o meu extrato real, de graça</a>
+<p class="notes" style="margin-top:12px">Custo líquido = o que você paga pela entrega menos a taxa de entrega que o cliente paga e fica com você.</p>
+</div>
+
+<div class="ctrl">
+<fieldset><legend>Seu delivery</legend>
+<div class="f"><label for="ped">Pedidos por dia<output id="o-ped"></output></label><input type="range" id="ped" min="5" max="150" step="1"></div>
+<div class="f"><label for="tkt">Ticket médio<output id="o-tkt"></output></label><input type="range" id="tkt" min="20" max="150" step="1"></div>
+<div class="f"><label for="txc">Taxa de entrega que o cliente paga<output id="o-txc"></output></label><input type="range" id="txc" min="0" max="15" step="0.5"><div class="h">Nos modelos próprio e terceirizado ela fica com você.</div></div>
+<div class="f"><label for="dias">Dias abertos no mês<output id="o-dias"></output></label><input type="range" id="dias" min="15" max="31" step="1"></div>
+</fieldset>
+<fieldset><legend>Motoboy próprio</legend>
+<div class="f"><label for="dia">Diária por motoboy<output id="o-dia"></output></label><input type="range" id="dia" min="0" max="150" step="5"></div>
+<div class="f"><label for="pe">Valor por entrega pago a ele<output id="o-pe"></output></label><input type="range" id="pe" min="0" max="12" step="0.5"></div>
+<div class="f"><label for="cap">Entregas que um motoboy faz por dia<output id="o-cap"></output></label><input type="range" id="cap" min="8" max="40" step="1"></div>
+</fieldset>
+<fieldset><legend>App terceirizado</legend>
+<div class="f"><label for="app">Custo médio por entrega<output id="o-app"></output></label><input type="range" id="app" min="4" max="20" step="0.05"><div class="h">Padrão: R$8,65, média real de um delivery de Ribeirão Preto em nov/2026.</div></div>
+</fieldset>
+<fieldset><legend>Entrega do iFood</legend>
+<div class="f"><label for="onl">Pedidos pagos online no app<output id="o-onl"></output></label><input type="range" id="onl" min="0" max="100" step="5"></div>
+</fieldset>
+<button class="reset" id="reset" type="button">Voltar ao exemplo</button>
+</div>
+</div>
+</div></section>
+
+<section class="band" style="background:var(--panel)"><div class="wrap">
+<h2>Como a conta é feita</h2>
+<ul class="notes" style="padding-left:20px;max-width:80ch">
+<li><b>Motoboy próprio:</b> motoboys necessários = pedidos por dia ÷ entregas por motoboy (arredondado para cima). Custo do mês = motoboys × diária × dias + pedidos × valor por entrega.</li>
+<li><b>App terceirizado:</b> pedidos × custo médio por entrega.</li>
+<li><b>Entrega do iFood:</b> diferença entre o Plano Entrega e o Plano Básico. Comissão 23% contra 12%, pagamento online 3,5% contra 3,2%, mensalidade R$150 contra R$110. Considera que a taxa de entrega cobrada do cliente não fica com você. Taxas da tabela de fev/2026 citada pela <a href="https://brendi.com.br/blog/planos-ifood-taxas-2026/" style="color:inherit">Brendi</a>; confira no seu contrato.</li>
+<li>Não entram combustível, manutenção, encargos trabalhistas, atrasos nem pedidos agrupados. É uma conta de referência, não o seu fechamento.</li>
+</ul>
+</div></section>
+
+<script>
+{
+const ZAP="5519995824498";
+const D={ped:25,tkt:55,txc:5,dias:30,dia:60,pe:4,cap:18,app:8.65,onl:80};
+const ids=Object.keys(D);
+const el=id=>document.getElementById(id);
+const brl=v=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL",minimumFractionDigits:2,maximumFractionDigits:2});
+const brl0=v=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
+const fmt={ped:v=>v,tkt:brl,txc:brl,dias:v=>v,dia:brl,pe:brl,cap:v=>v,app:brl,onl:v=>v+"%"};
+let S={...D};
+try{const s=JSON.parse(localStorage.getItem("calc-entrega")||"null");if(s)S={...D,...s}}catch(e){}
+ids.forEach(k=>{const i=el(k);i.value=S[k];i.addEventListener("input",()=>{S[k]=+i.value;draw()})});
+el("reset").addEventListener("click",()=>{S={...D};ids.forEach(k=>el(k).value=S[k]);draw()});
+function calc(){
+const n=S.ped*S.dias;
+const motos=Math.ceil(S.ped/S.cap);
+const own=motos*S.dia*S.dias+n*S.pe;
+const app=n*S.app;
+const ifood=n*S.tkt*0.11+n*S.tkt*(S.onl/100)*0.003+40;
+const back=n*S.txc;
+return [
+{k:"own",nm:"Motoboy próprio",mes:own-back,bruto:own,d:`${motos} motoboy${motos>1?"s":""} · ${brl0(own)} pagos no mês, ${brl0(back)} voltam da taxa do cliente`},
+{k:"app",nm:"App de entrega terceirizado",mes:app-back,bruto:app,d:`${brl0(app)} pagos no mês, ${brl0(back)} voltam da taxa do cliente`},
+{k:"ifood",nm:"Entrega do iFood",mes:ifood,bruto:ifood,d:`comissão extra de 11% sobre ${brl(S.tkt)} + taxa online + mensalidade; a taxa do cliente não volta`}
+].map(m=>({...m,ped:m.mes/n,n}));
+}
+function draw(){
+ids.forEach(k=>el("o-"+k).textContent=fmt[k](S[k]));
+try{localStorage.setItem("calc-entrega",JSON.stringify(S))}catch(e){}
+const ms=calc();const sorted=[...ms].sort((a,b)=>a.ped-b.ped);
+const best=sorted[0],worst=sorted[2];
+const max=Math.max(...ms.map(m=>Math.max(m.ped,0)),0.01);
+el("verdict").textContent=`${best.nm} sai mais barato: ${brl(best.ped)} por pedido`;
+const dif=(worst.mes-best.mes)*12;
+el("save").innerHTML=`Contra ${worst.k==='ifood'?'a entrega do iFood':worst.k==='own'?'o motoboy próprio':'o app terceirizado'}, são <b>${brl0(dif)} por ano</b> de diferença.`;
+el("rows").innerHTML=ms.map(m=>`<div class="row${m===best?" win":""}${m===worst?" worst":""}"><div class="top"><span class="nm">${m.nm}${m===best?'<span class="tag">mais barato</span>':""}</span><span class="v">${brl(m.ped)}<small> /pedido</small></span></div><div class="track"><div class="fill" style="width:${Math.max(m.ped,0)/max*100}%"></div></div><div class="detail">${brl0(m.mes)} no mês · ${m.d}</div></div>`).join("");
+if(ZAP){const t=`Oi! Usei a calculadora do Sócio Delivery. Faço ${S.ped} pedidos/dia, ticket ${brl(S.tkt)}. Deu ${best.nm} como mais barato (${brl(best.ped)}/pedido). Quero ver com meu extrato real.`;const c=el("cta");c.href=`https://wa.me/${ZAP}?text=${encodeURIComponent(t)}`;c.hidden=false}
+}
+draw();
+}
+</script>
+
+</body>
+</html>
