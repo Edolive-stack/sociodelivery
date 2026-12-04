@@ -59,6 +59,7 @@ legend{font:800 16px "Plus Jakarta Sans",system-ui,sans-serif;padding:0 8px 0 0}
 .cta{display:block;text-align:center;background:#F5842B;color:#0B1426;text-decoration:none;font:800 17px "Plus Jakarta Sans",system-ui,sans-serif;padding:15px 18px;margin-top:18px;border-radius:999px}
 .cta:hover{filter:brightness(1.08)}
 .cta:focus-visible{outline:3px solid var(--lead);outline-offset:2px}
+.cta-note{font-size:14px;color:var(--mute);text-align:center;margin:8px 0 0}
 .notes{font-size:14px;color:var(--mute)}
 .notes li{margin-bottom:6px}
 .reset{background:none;border:1px solid var(--line);border-radius:99px;color:var(--ink);padding:8px 12px;font:600 14px Inter,sans-serif;cursor:pointer;min-height:40px}
@@ -82,6 +83,7 @@ legend{font:800 16px "Plus Jakarta Sans",system-ui,sans-serif;padding:0 8px 0 0}
 <div class="save" id="save"></div>
 <div id="rows"></div>
 <a class="cta" id="cta" hidden target="_blank" rel="noopener">Quero ver isso com o meu extrato real, de graça</a>
+<p class="cta-note" id="ctanote" hidden>Abre o Direct do @delivery.socio. Seus números já vão copiados: é só colar na conversa.</p>
 <p class="notes" style="margin-top:12px">Custo líquido = o que você paga pela entrega menos a taxa de entrega que o cliente paga e fica com você.</p>
 </div>
 
@@ -120,7 +122,10 @@ legend{font:800 16px "Plus Jakarta Sans",system-ui,sans-serif;padding:0 8px 0 0}
 
 <script>
 {
-const ZAP="5519995824498";
+const IG="delivery.socio";
+let MSG="";
+const cp=t=>{try{if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).catch(()=>fb(t))}else fb(t)}catch(e){fb(t)}};
+const fb=t=>{try{const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();document.execCommand("copy");a.remove()}catch(e){}};
 const D={ped:25,tkt:55,txc:5,dias:30,dia:60,pe:4,cap:18,app:8.65,onl:80};
 const ids=Object.keys(D);
 const el=id=>document.getElementById(id);
@@ -130,6 +135,7 @@ const fmt={ped:v=>v,tkt:brl,txc:brl,dias:v=>v,dia:brl,pe:brl,cap:v=>v,app:brl,on
 let S={...D};
 try{const s=JSON.parse(localStorage.getItem("calc-entrega")||"null");if(s)S={...D,...s}}catch(e){}
 ids.forEach(k=>{const i=el(k);i.value=S[k];i.addEventListener("input",()=>{S[k]=+i.value;draw()})});
+el("cta").addEventListener("click",()=>cp(MSG));
 el("reset").addEventListener("click",()=>{S={...D};ids.forEach(k=>el(k).value=S[k]);draw()});
 function calc(){
 const n=S.ped*S.dias;
@@ -154,7 +160,7 @@ el("verdict").textContent=`${best.nm} sai mais barato: ${brl(best.ped)} por pedi
 const dif=(worst.mes-best.mes)*12;
 el("save").innerHTML=`Contra ${worst.k==='ifood'?'a entrega do iFood':worst.k==='own'?'o motoboy próprio':'o app terceirizado'}, são <b>${brl0(dif)} por ano</b> de diferença.`;
 el("rows").innerHTML=ms.map(m=>`<div class="row${m===best?" win":""}${m===worst?" worst":""}"><div class="top"><span class="nm">${m.nm}${m===best?'<span class="tag">mais barato</span>':""}</span><span class="v">${brl(m.ped)}<small> /pedido</small></span></div><div class="track"><div class="fill" style="width:${Math.max(m.ped,0)/max*100}%"></div></div><div class="detail">${brl0(m.mes)} no mês · ${m.d}</div></div>`).join("");
-if(ZAP){const t=`Oi! Usei a calculadora do Sócio Delivery. Faço ${S.ped} pedidos/dia, ticket ${brl(S.tkt)}. Deu ${best.nm} como mais barato (${brl(best.ped)}/pedido). Quero ver com meu extrato real.`;const c=el("cta");c.href=`https://wa.me/${ZAP}?text=${encodeURIComponent(t)}`;c.hidden=false}
+MSG=`Oi! Usei a calculadora do Sócio Delivery. Faço ${S.ped} pedidos/dia, ticket ${brl(S.tkt)}. Deu ${best.nm} como mais barato (${brl(best.ped)}/pedido). Quero ver com meu extrato real.`;{const c=el("cta");c.href=`https://ig.me/m/${IG}`;c.hidden=false;el("ctanote").hidden=false}
 }
 draw();
 }
